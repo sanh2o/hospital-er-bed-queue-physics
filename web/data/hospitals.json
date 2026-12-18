@@ -1,0 +1,290 @@
+{
+  "meta": {
+    "source_facilities": "Statistics Canada ODHF / BDOES v1 (Open Database of Healthcare Facilities)",
+    "source_waits": "StatCan Table 13-10-0961 (2024 Specialist Consult Wait Shares)",
+    "odhf_total_rows": 9039,
+    "total_hospitals": 1853,
+    "total_nursing_residential": 4446,
+    "total_ambulatory": 2727,
+    "wait_observations_n": 924
+  },
+  "provinces": [
+    {
+      "code": "ON",
+      "name": "Ontario",
+      "hospitals": 520,
+      "nursing_residential": 2104,
+      "ambulatory": 1104,
+      "ltc_to_hospital_ratio": 4.05
+    },
+    {
+      "code": "QC",
+      "name": "Quebec",
+      "hospitals": 500,
+      "nursing_residential": 742,
+      "ambulatory": 1114,
+      "ltc_to_hospital_ratio": 1.48
+    },
+    {
+      "code": "AB",
+      "name": "Alberta",
+      "hospitals": 207,
+      "nursing_residential": 111,
+      "ambulatory": 13,
+      "ltc_to_hospital_ratio": 0.54
+    },
+    {
+      "code": "BC",
+      "name": "British Columbia",
+      "hospitals": 158,
+      "nursing_residential": 1107,
+      "ambulatory": 226,
+      "ltc_to_hospital_ratio": 7.01
+    },
+    {
+      "code": "SK",
+      "name": "Saskatchewan",
+      "hospitals": 143,
+      "nursing_residential": 161,
+      "ambulatory": 167,
+      "ltc_to_hospital_ratio": 1.13
+    },
+    {
+      "code": "MB",
+      "name": "Manitoba",
+      "hospitals": 131,
+      "nursing_residential": 41,
+      "ambulatory": 41,
+      "ltc_to_hospital_ratio": 0.31
+    },
+    {
+      "code": "NB",
+      "name": "New Brunswick",
+      "hospitals": 58,
+      "nursing_residential": 2,
+      "ambulatory": 2,
+      "ltc_to_hospital_ratio": 0.03
+    },
+    {
+      "code": "NS",
+      "name": "Nova Scotia",
+      "hospitals": 55,
+      "nursing_residential": 135,
+      "ambulatory": 5,
+      "ltc_to_hospital_ratio": 2.45
+    },
+    {
+      "code": "NL",
+      "name": "Newfoundland & Labrador",
+      "hospitals": 44,
+      "nursing_residential": 23,
+      "ambulatory": 28,
+      "ltc_to_hospital_ratio": 0.52
+    },
+    {
+      "code": "YT",
+      "name": "Yukon",
+      "hospitals": 17,
+      "nursing_residential": 9,
+      "ambulatory": 13,
+      "ltc_to_hospital_ratio": 0.53
+    },
+    {
+      "code": "PE",
+      "name": "Prince Edward Island",
+      "hospitals": 12,
+      "nursing_residential": 11,
+      "ambulatory": 12,
+      "ltc_to_hospital_ratio": 0.92
+    },
+    {
+      "code": "NT",
+      "name": "Northwest Territories",
+      "hospitals": 5,
+      "nursing_residential": 0,
+      "ambulatory": 2,
+      "ltc_to_hospital_ratio": 0.0
+    },
+    {
+      "code": "NU",
+      "name": "Nunavut",
+      "hospitals": 3,
+      "nursing_residential": 0,
+      "ambulatory": 0,
+      "ltc_to_hospital_ratio": 0.0
+    }
+  ],
+  "wait_benchmarks": [
+    {
+      "code": "CA",
+      "name": "Canada (excl. territories)",
+      "under_3m_pct": 64.5,
+      "wait_3_to_6m_pct": 17.5,
+      "wait_6m_plus_pct": 18.0,
+      "dissatisfied_pct": 30.4,
+      "n_segments": 12
+    },
+    {
+      "code": "BC",
+      "name": "British Columbia",
+      "under_3m_pct": 62.5,
+      "wait_3_to_6m_pct": 19.1,
+      "wait_6m_plus_pct": 18.4,
+      "dissatisfied_pct": 32.9,
+      "n_segments": 12
+    },
+    {
+      "code": "AB",
+      "name": "Alberta",
+      "under_3m_pct": 62.7,
+      "wait_3_to_6m_pct": 17.8,
+      "wait_6m_plus_pct": 19.5,
+      "dissatisfied_pct": 32.3,
+      "n_segments": 12
+    },
+    {
+      "code": "SK",
+      "name": "Saskatchewan",
+      "under_3m_pct": 62.3,
+      "wait_3_to_6m_pct": 19.1,
+      "wait_6m_plus_pct": 18.6,
+      "dissatisfied_pct": 29.8,
+      "n_segments": 12
+    },
+    {
+      "code": "MB",
+      "name": "Manitoba",
+      "under_3m_pct": 60.2,
+      "wait_3_to_6m_pct": 19.6,
+      "wait_6m_plus_pct": 20.2,
+      "dissatisfied_pct": 29.8,
+      "n_segments": 12
+    },
+    {
+      "code": "ON",
+      "name": "Ontario",
+      "under_3m_pct": 64.5,
+      "wait_3_to_6m_pct": 19.3,
+      "wait_6m_plus_pct": 16.2,
+      "dissatisfied_pct": 33.4,
+      "n_segments": 12
+    },
+    {
+      "code": "QC",
+      "name": "Quebec",
+      "under_3m_pct": 68.3,
+      "wait_3_to_6m_pct": 12.7,
+      "wait_6m_plus_pct": 18.9,
+      "dissatisfied_pct": 22.7,
+      "n_segments": 12
+    },
+    {
+      "code": "NB",
+      "name": "New Brunswick",
+      "under_3m_pct": 63.6,
+      "wait_3_to_6m_pct": 16.8,
+      "wait_6m_plus_pct": 21.0,
+      "dissatisfied_pct": 25.6,
+      "n_segments": 12
+    },
+    {
+      "code": "NS",
+      "name": "Nova Scotia",
+      "under_3m_pct": 60.3,
+      "wait_3_to_6m_pct": 17.3,
+      "wait_6m_plus_pct": 23.1,
+      "dissatisfied_pct": 29.4,
+      "n_segments": 12
+    },
+    {
+      "code": "PE",
+      "name": "Prince Edward Island",
+      "under_3m_pct": 60.9,
+      "wait_3_to_6m_pct": 13.5,
+      "wait_6m_plus_pct": 25.2,
+      "dissatisfied_pct": 29.0,
+      "n_segments": 12
+    },
+    {
+      "code": "NL",
+      "name": "Newfoundland & Labrador",
+      "under_3m_pct": 56.1,
+      "wait_3_to_6m_pct": 20.4,
+      "wait_6m_plus_pct": 23.5,
+      "dissatisfied_pct": 28.2,
+      "n_segments": 12
+    }
+  ],
+  "archetypes": [
+    {
+      "id": "urban-tertiary",
+      "name": "Urban Tertiary Trauma Centre",
+      "region": "Major Metro (Toronto / Vancouver / Montreal)",
+      "total_beds": 620,
+      "daily_admissions": 98.0,
+      "mean_los_days": 5.4,
+      "alc_share": 0.14,
+      "nurse_factor": 0.96,
+      "ca_sq": 1.05,
+      "cs_sq": 1.15,
+      "surge_pct": 0.0,
+      "note": "High acuity, complex discharges, chronic Alternate Level of Care (ALC) pressure from long-term care bottlenecks."
+    },
+    {
+      "id": "suburban-community",
+      "name": "Suburban Community Hospital",
+      "region": "Fast-growing ring suburb (Surrey / Brampton / Laval)",
+      "total_beds": 280,
+      "daily_admissions": 52.0,
+      "mean_los_days": 4.2,
+      "alc_share": 0.17,
+      "nurse_factor": 0.94,
+      "ca_sq": 1.0,
+      "cs_sq": 1.05,
+      "surge_pct": 0.0,
+      "note": "Rapid population growth outpaces bed construction; acute sensitivity to winter respiratory surges."
+    },
+    {
+      "id": "rural-critical",
+      "name": "Rural Critical-Access Hospital",
+      "region": "Northern / Interior / Atlantic town",
+      "total_beds": 28,
+      "daily_admissions": 5.2,
+      "mean_los_days": 3.8,
+      "alc_share": 0.18,
+      "nurse_factor": 0.92,
+      "ca_sq": 1.1,
+      "cs_sq": 1.1,
+      "surge_pct": 0.0,
+      "note": "Small server pool (c \u2248 21 effective beds) suffers extreme queuing volatility even below 80% occupancy."
+    },
+    {
+      "id": "pediatric-regional",
+      "name": "Pediatric Regional Hospital",
+      "region": "Provincial children's centre",
+      "total_beds": 185,
+      "daily_admissions": 37.0,
+      "mean_los_days": 3.6,
+      "alc_share": 0.04,
+      "nurse_factor": 0.98,
+      "ca_sq": 1.25,
+      "cs_sq": 1.1,
+      "surge_pct": 0.15,
+      "note": "Minimal ALC blocking, but sharp autumn RSV/influenza waves create bursty arrivals (c_a\u00b2 = 1.25)."
+    },
+    {
+      "id": "district-general",
+      "name": "District General Hospital",
+      "region": "High-volume regional public hospital (global baseline)",
+      "total_beds": 350,
+      "daily_admissions": 74.0,
+      "mean_los_days": 3.9,
+      "alc_share": 0.08,
+      "nurse_factor": 0.95,
+      "ca_sq": 1.15,
+      "cs_sq": 1.2,
+      "surge_pct": 0.0,
+      "note": "Faster turnover than Canadian acute care, but high baseline occupancy leaves virtually zero surge buffer."
+    }
+  ]
+}

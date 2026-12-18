@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bed Occupancy Queue Simulator · Hospital ER &amp; Bed Queue Physics</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="mast"><div class="in"></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Interactive Erlang-C &amp; Kingman G/G/c Simulator</div>
+      <h1>Sweep ALC bed-blocking, flu surges, and nurse staffing</h1>
+      <p class="lede">Compare freeing Alternate Level of Care (ALC) elder-care beds against adding new acute hospital beds, and watch the hockey-stick occupancy curve live.</p>
+    </section>
+
+    <div class="controls">
+      <label class="ctl">Hospital archetype
+        <select id="sel-arch"></select>
+      </label>
+      <label class="ctl">ALC bed-blocking share: <b id="lbl-alc"></b>
+        <input id="rng-alc" type="range" min="0" max="30" step="1" value="14">
+      </label>
+      <label class="ctl">Seasonal arrival surge: <b id="lbl-surge"></b>
+        <input id="rng-surge" type="range" min="-15" max="30" step="1" value="0">
+      </label>
+      <label class="ctl">Staffed-bed factor (nurses): <b id="lbl-nurse"></b>
+        <input id="rng-nurse" type="range" min="75" max="105" step="1" value="96">
+      </label>
+      <label class="ctl">Mean length of stay (days): <b id="lbl-los"></b>
+        <input id="rng-los" type="range" min="2.5" max="7.5" step="0.1" value="5.4">
+      </label>
+    </div>
+
+    <div class="kpis" id="calc-kpis"></div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>The hockey-stick cliff: ER boarding hours vs. occupancy (ρ)</h2>
+        <span class="note">Dot shows current operating point for the selected hospital pool</span>
+      </div>
+      <div id="chart-knee"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>Freeing 5% ALC beds vs. building 5% more acute beds</h2>
+        <span class="note">Resulting ER boarding hours (lower is better)</span>
+      </div>
+      <div id="chart-alc"></div>
+    </div>
+
+    <div class="callout" id="calc-note"></div>
+  </main>
+  <footer><div class="in"></div></footer>
+  <script type="module">
+    import { COL, fmt, renderChrome, svg, text, scale, hBars, clear } from './js/kit.js';
+    import { evaluateHospital, occupancyCurve, alcVsBuildComparison } from './js/model.js';
+
+    renderChrome({
+      brandMain: 'ER Queue Physics',
+      brandSub: 'HospitalSim',
+      repo: 'https://github.com/sanh2o/hospital-er-bed-queue-physics',
+      tabs: [['home', 'index.html', 'Hospitals'], ['calc', 'calculator.html', 'Calculator'], ['meth', 'methods.html', 'Methods & sources']],
+      active: 'calc',
+      footerHtml: '<span>Data: StatCan ODHF v1 · Table 13-10-0961</span><span><a href="methods.html">Methods &amp; sources</a></span>',
+    });
+
+    const data = await (await fetch('./data/hospitals.json')).json();
+    const sel = document.getElementById('sel-arch');
+    data.archetypes.forEach((a) => {
+      const o = document.createElement('option');
+      o.value = a.id;
+      o.textContent = `${a.name} (${a.total_beds} beds)`;
+      sel.appendChild(o);
+    });
+
+    const rAlc = document.getElementById('rng-alc');
+    const rSurge = document.getElementById('rng-surge');
+    const rNurse = document.getElementById('rng-nurse');
+    const rLos = document.getElementById('rng-los');
+
+    const qs = new URLSearchParams(location.search);
+    if (qs.get('arch') && data.archetypes.some((a) => a.id === qs.get('arch'))) sel.value = qs.get('arch');
+
+    function syncSlidersToArch() {
+      const a = data.archetypes.find((x) => x.id === sel.value) || data.archetypes[0];
+      rAlc.value = Math.round(a.alc_share * 100);
+      rSurge.value = Math.round(a.surge_pct * 100);
+      rNurse.value = Math.round(a.nurse_factor * 100);
+      rLos.value = a.mean_los_days;
+      render();
+    }
+
+    function render() {
+      const a = data.archetypes.find((x) => x.id === sel.value) || data.archetypes[0];
+      const params = {
+        alcShare: +rAlc.value / 100,
+        surgePct: +rSurge.value,
+        nurseFactor: +rNurse.value / 100,
+        meanLosDays: +rLos.value,
+      };
+      document.getElementById('lbl-alc').textContent = `${rAlc.value}%`;
+      document.getElementById('lbl-surge').textContent = `${+rSurge.value > 0 ? '+' : ''}${rSurge.value}%`;
+      document.getElementById('lbl-nurse').textContent = `${rNurse.value}%`;
+      document.getElementById('lbl-los').textContent = `${fmt.n(params.meanLosDays, 1)} d`;
+      history.replaceState(null, '', `?arch=${a.id}&alc=${rAlc.value}&surge=${rSurge.value}`);
+
+      const cmp = alcVsBuildComparison(a, params);
+      const e = cmp.base;
+      document.getElementById('calc-kpis').innerHTML = `
+        <div class="kpi"><span class="k">ER boarding wait</span><b>${fmt.n(e.erBoardingHours, 1)} h</b><span class="s">Status: ${e.status}</span></div>
+        <div class="kpi"><span class="k">Effective occupancy (ρ)</span><b>${fmt.pct(e.effectiveOccupancy, 1)}</b><span class="s">${e.effectiveBeds} staffed / ${e.totalBeds} physical</span></div>
+        <div class="kpi"><span class="k">Probability of delay</span><b>${fmt.pct(e.pDelayed, 0)}</b><span class="s">Admits waiting for a bed</span></div>
+        <div class="kpi"><span class="k">Ambulance offload</span><b>${Math.round(e.offloadMinutes)} min</b><span class="s">Downstream EMS tie-up</span></div>
+      `;
+
+      const curve = occupancyCurve(e.effectiveBeds, params.meanLosDays, a.ca_sq, a.cs_sq);
+      const maxY = Math.max(12, Math.min(72, Math.max(e.erBoardingHours * 1.25, ...curve.map((p) => p.boardingHours))));
+      const host = clear(document.getElementById('chart-knee'));
+      const W = 680, H = 240, L = 54, R = 24, T = 18, B = 32;
+      const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart' }, host);
+      const sx = scale(0.65, 0.98, L, W - R);
+      const sy = scale(0, maxY, H - B, T);
+      [0, maxY * 0.25, maxY * 0.5, maxY * 0.75, maxY].forEach((v) => {
+        svg('line', { x1: L, x2: W - R, y1: sy(v), y2: sy(v), stroke: COL.line }, s);
+        text(s, L - 8, sy(v) + 4, `${Math.round(v)}h`, { 'text-anchor': 'end', class: 'lbl' });
+      });
+      [0.65, 0.75, 0.85, 0.90, 0.95].forEach((occ) => text(s, sx(occ), H - 10, `${Math.round(occ * 100)}%`, { 'text-anchor': 'middle', class: 'lbl' }));
+      const path = curve.map((p, i) => `${i ? 'L' : 'M'}${sx(p.occ).toFixed(1)},${sy(Math.min(maxY, p.boardingHours)).toFixed(1)}`).join(' ');
+      svg('path', { d: path, fill: 'none', stroke: COL.teal, 'stroke-width': 2.6 }, s);
+      const cx = sx(Math.min(0.98, Math.max(0.65, e.effectiveOccupancy)));
+      const cy = sy(Math.min(maxY, e.erBoardingHours));
+      svg('circle', { cx, cy, r: 6.5, fill: e.effectiveOccupancy >= 0.93 ? COL.terra : COL.ochre }, s);
+      text(s, Math.max(L + 8, cx - 8), Math.max(T + 12, cy - 10), `${fmt.pct(e.effectiveOccupancy, 1)} (${fmt.n(e.erBoardingHours, 1)}h)`, { 'text-anchor': cx > W * 0.7 ? 'end' : 'start', class: 'lbl', fill: COL.terra });
+
+      hBars(
+        clear(document.getElementById('chart-alc')),
+        [
+          ['Current baseline', e.erBoardingHours, COL.terra, `${fmt.n(e.erBoardingHours, 1)} h`],
+          ['Add +5% acute beds', cmp.addedBeds.erBoardingHours, COL.indigo, `Saves ${fmt.n(cmp.hoursSavedBuild, 1)} h`],
+          ['Free −5% ALC beds', cmp.freedAlc.erBoardingHours, COL.sage, `Saves ${fmt.n(cmp.hoursSavedAlc, 1)} h`],
+        ],
+        { W: 640, left: 165, unit: (v) => `${fmt.n(v, 1)} h` }
+      );
+
+      document.getElementById('calc-note').innerHTML = `<b>${a.name}:</b> ${a.note} Currently ${e.alcBeds} beds are tied up in ALC; freeing 5 percentage points saves <b>${fmt.n(cmp.hoursSavedAlc, 1)} h</b> of ER boarding vs. <b>${fmt.n(cmp.hoursSavedBuild, 1)} h</b> from building 5% more beds.`;
+    }
+
+    sel.addEventListener('change', syncSlidersToArch);
+    [rAlc, rSurge, rNurse, rLos].forEach((el) => el.addEventListener('input', render));
+    syncSlidersToArch();
+  </script>
+</body>
+</html>

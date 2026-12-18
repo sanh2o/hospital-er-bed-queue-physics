@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Methods &amp; Sources · Hospital ER &amp; Bed Queue Physics</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="mast"><div class="in"></div></header>
+  <main class="wrap prose">
+    <section class="hero">
+      <div class="eyebrow">Methodology &amp; Data Provenance</div>
+      <h1>ODHF facility inventory, Erlang-C, and Kingman approximation</h1>
+    </section>
+
+    <h2>1. Empirical Sources</h2>
+    <p>Facility counts are aggregated directly from the <b>Statistics Canada Open Database of Healthcare Facilities (ODHF / BDOES v1)</b>: 1,853 hospitals, 4,446 nursing/residential care facilities, and 2,727 ambulatory sites. Specialist consult wait shares come from <b>StatCan Table 13-10-0961 (2024)</b>.</p>
+
+    <h2>2. Multi-Server Bed Queueing Model</h2>
+    <p>Given effective staffed acute beds <code>c = round(B × (1 − ALC) × f_nurse)</code>, daily admissions <code>λ</code>, and mean length of stay <code>1/μ</code>, offered load is <code>a = λ/μ</code> and utilization is <code>ρ = a/c</code>. The log-space stabilized Erlang-C delay probability <code>C(c, a)</code> feeds Kingman's variability adjustment:</p>
+    <pre>W_q = [C(c, a) / (c · μ · (1 − ρ))] × [(c_a² + c_s²) / 2]</pre>
+    <p>When <code>ρ ≥ 0.985</code>, steady-state queues diverge; the simulator switches to a bounded 24-hour surge-backlog estimate capped at 96 hours so charts never display <code>Infinity</code> or <code>NaN</code>.</p>
+
+    <h2>3. Limitations</h2>
+    <ul>
+      <li>Static pooled wards omit unit-level isolation (ICU vs. ward vs. maternity), which increases real-world boarding compared to a single pooled ward.</li>
+      <li>Archetypes illustrate realistic scale/occupancy mechanics; real hospital staffing changes dynamically via overtime and diversions.</li>
+    </ul>
+  </main>
+  <footer><div class="in"></div></footer>
+  <script type="module">
+    import { renderChrome } from './js/kit.js';
+    renderChrome({
+      brandMain: 'ER Queue Physics',
+      brandSub: 'HospitalSim',
+      repo: 'https://github.com/sanh2o/hospital-er-bed-queue-physics',
+      tabs: [['home', 'index.html', 'Hospitals'], ['calc', 'calculator.html', 'Calculator'], ['meth', 'methods.html', 'Methods & sources']],
+      active: 'meth',
+      footerHtml: '<span>Data: StatCan ODHF v1 · Table 13-10-0961</span><span><a href="index.html">← Hospitals</a></span>',
+    });
+  </script>
+</body>
+</html>

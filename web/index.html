@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hospital ER &amp; Bed Queue Physics</title>
+  <meta name="description" content="1,853 Canadian ODHF hospitals and StatCan specialist wait benchmarks paired with an Erlang-C and Kingman G/G/c bed-occupancy simulator showing ALC bed-blocking and ER boarding cliffs.">
+  <meta property="og:title" content="Hospital ER & Bed Queue Physics">
+  <meta property="og:image" content="og-card.png">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header class="mast"><div class="in"></div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Queueing Theory · StatCan ODHF (1,853 Hospitals) · Erlang-C &amp; Kingman G/G/c</div>
+      <h1>Why 85% to 95% bed occupancy breaks the ER</h1>
+      <p class="lede">Five hospital archetypes paired with Statistics Canada's Open Database of Healthcare Facilities (1,853 hospitals, 4,446 long-term care sites) and specialist consult wait shares—explaining the nonlinear ER boarding cliff.</p>
+    </section>
+
+    <div class="kpis" id="hero-kpis"></div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>Baseline ER boarding hours across five hospital archetypes</h2>
+        <span class="note">Kingman-adjusted Erlang-C wait for an admitted inpatient bed</span>
+      </div>
+      <div id="chart-arch"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>Canadian ODHF facilities by province (hospitals vs. nursing/residential)</h2>
+        <span class="note">LTC capacity governs Alternate Level of Care (ALC) bed-blocking</span>
+      </div>
+      <div id="chart-prov"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><h2>Hospital archetypes &amp; StatCan wait benchmarks</h2><a class="note" href="calculator.html">Open queue simulator →</a></div>
+      <div class="tw"><table id="tbl-arch"></table></div>
+    </div>
+
+    <div class="callout">
+      <b>The pooling paradox:</b> A 28-bed rural hospital suffers severe delays at ~78% occupancy, whereas a 620-bed tertiary centre stays calm until ~92%—until 14% of its beds are blocked by Alternate Level of Care (ALC) patients waiting for long-term care. Freeing 5% of beds from ALC often saves more ER boarding hours than building a 5% wing extension.
+    </div>
+  </main>
+  <footer><div class="in"></div></footer>
+  <script type="module">
+    import { COL, fmt, renderChrome, hBars, clear } from './js/kit.js';
+    import { evaluateHospital } from './js/model.js';
+
+    renderChrome({
+      brandMain: 'ER Queue Physics',
+      brandSub: 'HospitalSim',
+      repo: 'https://github.com/sanh2o/hospital-er-bed-queue-physics',
+      tabs: [['home', 'index.html', 'Hospitals'], ['calc', 'calculator.html', 'Calculator'], ['meth', 'methods.html', 'Methods & sources']],
+      active: 'home',
+      footerHtml: '<span>Data: StatCan ODHF v1 · Table 13-10-0961 (2024 waits)</span><span><a href="methods.html">Methods &amp; sources</a></span>',
+    });
+
+    const data = await (await fetch('./data/hospitals.json')).json();
+    const evals = data.archetypes.map((a) => evaluateHospital(a, {}));
+    const caWait = data.wait_benchmarks.find((w) => w.code === 'CA') || data.wait_benchmarks[0];
+
+    document.getElementById('hero-kpis').innerHTML = `
+      <div class="kpi"><span class="k">Canadian hospitals (ODHF)</span><b>${fmt.n(data.meta.total_hospitals, 0)}</b><span class="s">${fmt.n(data.meta.total_nursing_residential, 0)} nursing/LTC sites</span></div>
+      <div class="kpi"><span class="k">LTC : Hospital ratio</span><b>${fmt.n(data.meta.total_nursing_residential / data.meta.total_hospitals, 2)}×</b><span class="s">Upstream discharge valve</span></div>
+      <div class="kpi"><span class="k">Specialist wait &lt;3 mo (CA)</span><b>${fmt.n(caWait.under_3m_pct, 1)}%</b><span class="s">${fmt.n(caWait.wait_6m_plus_pct, 1)}% wait 6+ months</span></div>
+      <div class="kpi"><span class="k">Peak archetype boarding</span><b>${fmt.n(Math.max(...evals.map(e => e.erBoardingHours)), 1)} h</b><span class="s">At baseline ALC &amp; staffing</span></div>
+    `;
+
+    hBars(
+      clear(document.getElementById('chart-arch')),
+      evals.map((e) => [e.name.replace(' Hospital', '').replace(' Centre', ''), e.erBoardingHours, e.effectiveOccupancy >= 0.94 ? COL.terra : e.effectiveOccupancy >= 0.87 ? COL.ochre : COL.teal, `<b>${e.name}</b><br>Effective occupancy: ${fmt.pct(e.effectiveOccupancy, 1)}<br>Boarding: ${fmt.n(e.erBoardingHours, 1)} h · Status: ${e.status}`]),
+      { W: 640, left: 190, unit: (v) => `${fmt.n(v, 1)} h` }
+    );
+
+    hBars(
+      clear(document.getElementById('chart-prov')),
+      data.provinces.slice(0, 8).map((p) => [p.name, p.hospitals, COL.indigo, `<b>${p.name}</b><br>Hospitals: ${p.hospitals} · Nursing/LTC: ${p.nursing_residential} (${p.ltc_to_hospital_ratio}×)`]),
+      { W: 640, left: 190, unit: (v) => `${fmt.n(v, 0)} hosp.` }
+    );
+
+    const rowsHtml = data.archetypes.map((a, i) => {
+      const e = evals[i];
+      return `<tr>
+        <td><a href="calculator.html?arch=${a.id}"><b>${a.name}</b></a><br><span class="note">${a.region}</span></td>
+        <td class="num">${e.totalBeds}</td>
+        <td class="num">${e.effectiveBeds} (${e.alcBeds} ALC)</td>
+        <td class="num">${fmt.pct(e.effectiveOccupancy, 1)}</td>
+        <td class="num">${fmt.pct(e.pDelayed, 0)}</td>
+        <td class="num">${fmt.n(e.erBoardingHours, 1)} h</td>
+        <td>${e.status}</td>
+      </tr>`;
+    }).join('');
+    document.getElementById('tbl-arch').innerHTML = `<thead><tr><th>Archetype</th><th class="num">Total beds</th><th class="num">Effective</th><th class="num">Occupancy ρ</th><th class="num">P(delay)</th><th class="num">ER boarding</th><th>State</th></tr></thead><tbody>${rowsHtml}</tbody>`;
+  </script>
+</body>
+</html>
